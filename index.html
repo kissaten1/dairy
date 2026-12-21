@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -7,36 +6,19 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#f59e0b">
-  <title>オモシロ日記 〜ネタ帳ダイアリー〜</title>
+  <title>オモシロ日記</title>
 
-  <!-- Androidホーム画面用：インラインSVGアイコン＆Web App Manifest動的生成 -->
   <script>
     (function setupAndroidAppMeta() {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fbbf24"/>
-            <stop offset="100%" stop-color="#f97316"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-        <!-- ノート本体 -->
+        <rect width="512" height="512" rx="112" fill="#f97316"/>
         <rect x="116" y="88" width="280" height="336" rx="32" fill="#FFFDF7"/>
-        <!-- ノートのリング -->
-        <circle cx="116" cy="156" r="16" fill="#d97706"/>
-        <circle cx="116" cy="256" r="16" fill="#d97706"/>
-        <circle cx="116" cy="356" r="16" fill="#d97706"/>
-        <!-- 笑い顔モチーフ -->
-        <path d="M196 226 Q216 202 236 226" stroke="#292524" stroke-width="16" stroke-linecap="round" fill="none"/>
-        <path d="M276 226 Q296 202 316 226" stroke="#292524" stroke-width="16" stroke-linecap="round" fill="none"/>
-        <path d="M196 276 Q256 346 316 276 Z" fill="#f97316" stroke="#292524" stroke-width="14" stroke-linejoin="round"/>
-        <circle cx="182" cy="258" r="14" fill="#fda4af" opacity="0.8"/>
-        <circle cx="330" cy="258" r="14" fill="#fda4af" opacity="0.8"/>
+        <line x1="172" y1="184" x2="340" y2="184" stroke="#f59e0b" stroke-width="20" stroke-linecap="round"/>
+        <line x1="172" y1="256" x2="340" y2="256" stroke="#d6d3d1" stroke-width="20" stroke-linecap="round"/>
+        <line x1="172" y1="328" x2="288" y2="328" stroke="#d6d3d1" stroke-width="20" stroke-linecap="round"/>
       </svg>`;
-
       const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
 
-      // Favicon & Touch Icon
       const linkIcon = document.createElement('link');
       linkIcon.rel = 'icon';
       linkIcon.type = 'image/svg+xml';
@@ -48,7 +30,6 @@
       linkApple.href = iconUrl;
       document.head.appendChild(linkApple);
 
-      // Web App Manifest (Android Chromeの「ホーム画面に追加」で全画面アプリ化)
       const manifest = {
         name: 'オモシロ日記',
         short_name: 'オモシロ日記',
@@ -62,136 +43,294 @@
           { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
         ]
       };
-
       try {
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const manifestLink = document.createElement('link');
         manifestLink.rel = 'manifest';
         manifestLink.href = URL.createObjectURL(blob);
         document.head.appendChild(manifestLink);
-      } catch (e) {
-        console.warn('Manifest生成スキップ:', e);
-      }
+      } catch (e) {}
     })();
   </script>
 
-  <!-- Tailwind CSS -->
-<!-- ... existing code ... -->
-      <!-- 統計バッジ & アクションボタン -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+      background-color: #FFFDF7;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-cell { min-height: 58px; }
+    @media (min-width: 640px) { .cal-cell { min-height: 84px; } }
+  </style>
+</head>
+<body class="text-stone-800 min-h-screen">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-20 bg-[#FFFDF7]/95 backdrop-blur-md border-b border-amber-200/80 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2">
+      <div class="leading-tight">
+        <h1 class="text-base sm:text-lg font-extrabold text-orange-600">オモシロ日記</h1>
+        <p class="text-[10px] sm:text-xs text-stone-400">ネタ帳ダイアリー</p>
+      </div>
+
       <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
-        <!-- 統計バッジ -->
         <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-amber-200 shadow-sm text-xs font-bold text-stone-600">
-          <span class="flex items-center gap-1" title="記録したエピソード総数">
-            <span>📚</span>
-            <span id="stat-total" class="text-orange-600">0</span>
-            <span class="font-normal text-stone-400">ネタ</span>
-          </span>
+          <span>記録 <span id="stat-total" class="text-orange-600">0</span> 件</span>
           <span class="text-amber-200">|</span>
-          <span class="flex items-center gap-1" title="殿堂入り数">
-            <span>⭐</span>
-            <span id="stat-favorites" class="text-amber-500">0</span>
-          </span>
+          <span>殿堂入り <span id="stat-favorites" class="text-amber-600">0</span></span>
         </div>
 
-        <!-- PC用アクションボタン（スマホは画面下部の固定ナビから操作） -->
-        <button id="btn-random" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 font-bold text-sm transition shadow-sm border border-amber-300/60" title="過去のネタをランダムで1件振り返る">
-          <span class="text-base">🎲</span>
-          <span>ランダム</span>
+        <button id="btn-random" type="button" class="hidden sm:inline-flex items-center px-3 py-2 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition border border-amber-300/60">
+          ランダム
         </button>
-
-        <button id="btn-open-settings" type="button" class="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-full bg-white hover:bg-stone-100 active:scale-95 text-stone-600 font-bold text-sm transition shadow-sm border border-stone-200" title="データのバックアップと復元">
-          <span class="text-base">💾</span>
-          <span>バックアップ</span>
+        <button id="btn-open-settings" type="button" class="hidden sm:inline-flex items-center px-3 py-2 rounded-full bg-white hover:bg-stone-100 text-stone-600 font-bold text-sm transition border border-stone-200">
+          バックアップ
         </button>
-
-        <button id="btn-new-entry" type="button" class="hidden sm:inline-flex items-center gap-1 px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-sm transition shadow-md shadow-orange-200">
-          <span class="text-base leading-none">＋</span>
-          <span>ネタを書く</span>
+        <button id="btn-new-entry" type="button" class="hidden sm:inline-flex items-center px-4 py-2 rounded-full bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm transition shadow-md">
+          ＋ 書く
         </button>
       </div>
     </div>
 
-    <!-- PC用ビュー切り替えタブ（スマホは画面下部の固定ナビを使用） -->
-    <div class="hidden sm:flex max-w-5xl mx-auto px-4 pb-2.5 items-center justify-between gap-2">
+    <div class="hidden sm:flex max-w-5xl mx-auto px-4 pb-2.5 items-center gap-2">
       <div class="inline-flex p-1 rounded-2xl bg-amber-100/80 border border-amber-200/70">
-        <button id="tab-calendar" type="button" class="view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 bg-white text-orange-600 shadow-sm">
-          <span>📅</span>
-          <span>カレンダー</span>
+        <button id="tab-calendar" type="button" class="view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition bg-white text-orange-600 shadow-sm">
+          カレンダー
         </button>
-        <button id="tab-timeline" type="button" class="view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-stone-600 hover:text-stone-900">
-          <span>📝</span>
-          <span>一覧・検索</span>
+        <button id="tab-timeline" type="button" class="view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition text-stone-600 hover:text-stone-900">
+          一覧・検索
         </button>
       </div>
     </div>
   </header>
 
   <!-- メインコンテンツ -->
-  <main class="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-7 pb-32 sm:pb-24">
-<!-- ... existing code ... -->
-          <button type="button" data-filter-reaction="heart" class="filter-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700">
-            ☺️ ほっこり
-          </button>
-          <button type="button" data-filter-reaction="surprise" class="filter-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700">
-            😳 びっくり
-          </button>
-          <button type="button" data-filter-reaction="idea" class="filter-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700">
-            🤔 なるほど
-          </button>
-          <button type="button" data-filter-reaction="oops" class="filter-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700">
-            😅 やらかし
-          </button>
-<!-- ... existing code ... -->
-  <!-- モバイル用フローティング作成ボタン（片手で押しやすい右下配置） -->
-  <button id="btn-fab-new" type="button" class="sm:hidden fixed bottom-20 right-4 z-30 w-14 h-14 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-400/50 flex items-center justify-center text-3xl font-bold active:scale-90 transition border-2 border-white" aria-label="新しいネタを書く">
-    ＋
-  </button>
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-28 sm:pb-16">
 
-  <!-- Androidスマホ向け：画面下部固定ボトムナビゲーションバー -->
+    <!-- カレンダー画面 -->
+    <section id="view-calendar">
+      <div class="bg-white rounded-3xl border border-amber-200/80 shadow-sm p-3 sm:p-5">
+        <div class="flex items-center justify-between mb-3 sm:mb-4 gap-2">
+          <button id="btn-prev-month" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-sm border border-amber-200">前月</button>
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <select id="select-year" class="font-bold text-sm sm:text-base bg-transparent border border-amber-200 rounded-xl px-2 py-1 text-stone-800"></select>
+            <select id="select-month" class="font-bold text-sm sm:text-base bg-transparent border border-amber-200 rounded-xl px-2 py-1 text-stone-800"></select>
+            <button id="btn-today" type="button" class="text-xs font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 hover:bg-orange-200">今日</button>
+          </div>
+          <button id="btn-next-month" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-sm border border-amber-200">次月</button>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-xs font-bold mb-1.5">
+          <div class="text-rose-500 py-1">日</div>
+          <div class="text-stone-500 py-1">月</div>
+          <div class="text-stone-500 py-1">火</div>
+          <div class="text-stone-500 py-1">水</div>
+          <div class="text-stone-500 py-1">木</div>
+          <div class="text-stone-500 py-1">金</div>
+          <div class="text-sky-500 py-1">土</div>
+        </div>
+
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+      </div>
+
+      <!-- 選択中の日の記録一覧 -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <h2 id="selected-date-label" class="font-bold text-stone-700 text-sm sm:text-base"></h2>
+          <button id="btn-add-selected-date" type="button" class="text-xs font-bold px-3 py-1.5 rounded-full bg-orange-500 text-white hover:bg-orange-600 shadow-sm">
+            ＋ この日に書く
+          </button>
+        </div>
+        <div id="selected-day-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 一覧・検索画面 -->
+    <section id="view-timeline" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-amber-200/80 shadow-sm p-3 sm:p-4 space-y-3">
+        <input id="search-input" type="search" placeholder="タイトル・本文・#タグで検索..." class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 text-sm">
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btn-filter-fav" type="button" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700">
+            殿堂入りのみ
+          </button>
+        </div>
+      </div>
+
+      <div id="timeline-list" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- モバイル用フローティング作成ボタン -->
+  <button id="btn-fab-new" type="button" class="sm:hidden fixed bottom-20 right-4 z-30 w-14 h-14 rounded-full bg-orange-500 text-white shadow-xl flex items-center justify-center text-3xl font-bold active:scale-90 transition border-2 border-white" aria-label="新しく書く">＋</button>
+
+  <!-- Android向け：下部固定ナビ -->
   <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-amber-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
-    <div class="grid grid-cols-4 h-16 max-w-md mx-auto">
-      <button id="nav-calendar" type="button" class="flex flex-col items-center justify-center gap-0.5 text-orange-600 font-bold active:bg-amber-50 transition">
-        <span class="text-xl leading-none">📅</span>
-        <span class="text-[11px]">カレンダー</span>
+    <div class="grid grid-cols-4 h-14 max-w-md mx-auto">
+      <button id="nav-calendar" type="button" class="flex items-center justify-center text-xs font-bold text-orange-600 active:bg-amber-50 transition">
+        カレンダー
       </button>
-      <button id="nav-timeline" type="button" class="flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition">
-        <span class="text-xl leading-none">📝</span>
-        <span class="text-[11px]">一覧・検索</span>
+      <button id="nav-timeline" type="button" class="flex items-center justify-center text-xs font-medium text-stone-500 active:bg-amber-50 transition">
+        一覧・検索
       </button>
-      <button id="nav-random" type="button" class="flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition">
-        <span class="text-xl leading-none">🎲</span>
-        <span class="text-[11px]">ランダム</span>
+      <button id="nav-random" type="button" class="flex items-center justify-center text-xs font-medium text-stone-500 active:bg-amber-50 transition">
+        ランダム
       </button>
-      <button id="nav-settings" type="button" class="flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition">
-        <span class="text-xl leading-none">💾</span>
-        <span class="text-[11px]">保存・復元</span>
+      <button id="nav-settings" type="button" class="flex items-center justify-center text-xs font-medium text-stone-500 active:bg-amber-50 transition">
+        保存・復元
       </button>
     </div>
   </nav>
-<!-- ... existing code ... -->
-    const REACTIONS = [
-      { id: 'laugh',    emoji: '😂', label: '爆笑',     badgeClass: 'bg-orange-100 text-orange-800 border-orange-200' },
-      { id: 'heart',    emoji: '☺️', label: 'ほっこり', badgeClass: 'bg-rose-100 text-rose-800 border-rose-200' },
-      { id: 'surprise', emoji: '😳', label: 'びっくり', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' },
-      { id: 'idea',     emoji: '🤔', label: 'なるほど', badgeClass: 'bg-sky-100 text-sky-800 border-sky-200' },
-      { id: 'oops',     emoji: '😅', label: 'やらかし', badgeClass: 'bg-purple-100 text-purple-800 border-purple-200' }
-    ];
-<!-- ... existing code ... -->
+
+  <!-- 作成・編集モーダル -->
+  <div id="entry-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-extrabold text-stone-800">新しく書く</h3>
+        <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-sm">閉</button>
+      </div>
+      <form id="entry-form" class="space-y-3.5">
+        <input type="hidden" id="entry-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-500 mb-1">日付</label>
+            <input id="entry-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm">
+          </div>
+          <div class="flex items-end">
+            <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 w-full text-sm font-bold text-amber-800">
+              <input id="entry-fav" type="checkbox" class="w-4 h-4 accent-amber-500">
+              <span>殿堂入り</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-500 mb-1">タイトル</label>
+          <input id="entry-title" type="text" required placeholder="ひとこと見出し" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-500 mb-1">本文</label>
+          <textarea id="entry-body" rows="6" required placeholder="その日の出来事やエピソードを書く" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-500 mb-1">タグ（スペースまたはカンマ区切り）</label>
+          <input id="entry-tags" type="text" placeholder="例：仕事 友達" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button id="btn-delete-entry" type="button" class="hidden px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm border border-rose-200">削除</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-md">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ランダム振り返りモーダル -->
+  <div id="random-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-orange-600">ランダム振り返り</h3>
+        <button id="btn-close-random" type="button" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-bold text-sm">閉</button>
+      </div>
+      <div id="random-content"></div>
+      <button id="btn-reroll" type="button" class="w-full py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm">もう1回引く</button>
+    </div>
+  </div>
+
+  <!-- バックアップ・復元モーダル -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-stone-800">データの保存・復元</h3>
+        <button id="btn-close-settings" type="button" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-bold text-sm">閉</button>
+      </div>
+      <p class="text-xs text-stone-500 leading-relaxed">
+        日記データはこのスマホの中に自動保存されています。機種変更や万が一に備えて、JSONファイルでバックアップしておけます。
+      </p>
+      <div class="space-y-2.5">
+        <button id="btn-export" type="button" class="w-full py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-sm">
+          バックアップを保存（JSON）
+        </button>
+        <label class="block w-full py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-sm text-center border border-amber-200 cursor-pointer">
+          バックアップから復元
+          <input id="input-import" type="file" accept=".json" class="hidden">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'omoshiro_diary_entries_v1';
+
+    const today = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const toDateStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+    let episodes = loadEntries();
+    let calYear = today.getFullYear();
+    let calMonth = today.getMonth();
+    let selectedDate = toDateStr(today);
+    let filterFavOnly = false;
+
     const elTabCalendar = document.getElementById('tab-calendar');
     const elTabTimeline = document.getElementById('tab-timeline');
     const elNavCalendar = document.getElementById('nav-calendar');
     const elNavTimeline = document.getElementById('nav-timeline');
-<!-- ... existing code ... -->
+    const elViewCalendar = document.getElementById('view-calendar');
+    const elViewTimeline = document.getElementById('view-timeline');
     const elStatTotal = document.getElementById('stat-total');
     const elStatFavorites = document.getElementById('stat-favorites');
-
+    const elSelectYear = document.getElementById('select-year');
+    const elSelectMonth = document.getElementById('select-month');
+    const elCalGrid = document.getElementById('calendar-grid');
+    const elSelectedDateLabel = document.getElementById('selected-date-label');
+    const elSelectedDayList = document.getElementById('selected-day-list');
     const elSearchInput = document.getElementById('search-input');
-<!-- ... existing code ... -->
+    const elTimelineList = document.getElementById('timeline-list');
+    const elEntryModal = document.getElementById('entry-modal');
+    const elRandomModal = document.getElementById('random-modal');
+    const elSettingsModal = document.getElementById('settings-modal');
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(episodes));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function initSelectors() {
+      elSelectYear.innerHTML = '';
+      for (let y = 2020; y <= 2035; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = `${y}年`;
+        elSelectYear.appendChild(opt);
+      }
+      elSelectMonth.innerHTML = '';
+      for (let m = 0; m < 12; m++) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = `${m + 1}月`;
+        elSelectMonth.appendChild(opt);
+      }
+    }
+
     function updateStats() {
-      const total = episodes.length;
-      const favs = episodes.filter(e => e.isFavorite).length;
-      elStatTotal.textContent = total;
-      elStatFavorites.textContent = favs;
+      elStatTotal.textContent = episodes.length;
+      elStatFavorites.textContent = episodes.filter(e => e.isFavorite).length;
     }
 
     function renderAll() {
@@ -201,35 +340,286 @@
     }
 
     function switchView(viewName) {
-      currentView = viewName;
       const isCal = viewName === 'calendar';
       elViewCalendar.classList.toggle('hidden', !isCal);
       elViewTimeline.classList.toggle('hidden', isCal);
 
       elTabCalendar.className = isCal
-        ? 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 bg-white text-orange-600 shadow-sm'
-        : 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-stone-600 hover:text-stone-900';
-
+        ? 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition bg-white text-orange-600 shadow-sm'
+        : 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition text-stone-600 hover:text-stone-900';
       elTabTimeline.className = !isCal
-        ? 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 bg-white text-orange-600 shadow-sm'
-        : 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-stone-600 hover:text-stone-900';
+        ? 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition bg-white text-orange-600 shadow-sm'
+        : 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition text-stone-600 hover:text-stone-900';
 
-      // スマホ用ボトムナビのアクティブ表示切り替え
       elNavCalendar.className = isCal
-        ? 'flex flex-col items-center justify-center gap-0.5 text-orange-600 font-bold active:bg-amber-50 transition'
-        : 'flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition';
-
+        ? 'flex items-center justify-center text-xs font-bold text-orange-600 active:bg-amber-50 transition'
+        : 'flex items-center justify-center text-xs font-medium text-stone-500 active:bg-amber-50 transition';
       elNavTimeline.className = !isCal
-        ? 'flex flex-col items-center justify-center gap-0.5 text-orange-600 font-bold active:bg-amber-50 transition'
-        : 'flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition';
+        ? 'flex items-center justify-center text-xs font-bold text-orange-600 active:bg-amber-50 transition'
+        : 'flex items-center justify-center text-xs font-medium text-stone-500 active:bg-amber-50 transition';
     }
-<!-- ... existing code ... -->
-    // ビュー切り替え
+
+    function renderCalendar() {
+      elSelectYear.value = calYear;
+      elSelectMonth.value = calMonth;
+      elCalGrid.innerHTML = '';
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayStr = toDateStr(new Date());
+
+      for (let i = 0; i < firstDay; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'cal-cell rounded-xl bg-stone-50/50';
+        elCalGrid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${calYear}-${pad(calMonth + 1)}-${pad(day)}`;
+        const count = episodes.filter(e => e.date === dateStr).length;
+        const dow = new Date(calYear, calMonth, day).getDay();
+        const isToday = dateStr === todayStr;
+        const isSelected = dateStr === selectedDate;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = [
+          'cal-cell rounded-xl border p-1 sm:p-1.5 flex flex-col items-center justify-between transition',
+          isSelected ? 'border-orange-400 bg-orange-50 ring-2 ring-orange-200' : 'border-stone-200/70 bg-white hover:bg-amber-50/60',
+          isToday && !isSelected ? 'border-amber-400' : ''
+        ].join(' ');
+
+        const numClass = dow === 0 ? 'text-rose-500' : dow === 6 ? 'text-sky-500' : 'text-stone-700';
+        const marker = count > 0
+          ? (count === 1
+              ? '<span class="w-2 h-2 rounded-full bg-orange-400 mb-1"></span>'
+              : `<span class="text-[10px] font-bold px-1.5 rounded-full bg-orange-100 text-orange-700 mb-0.5">${count}</span>`)
+          : '<span class="h-2"></span>';
+
+        btn.innerHTML = `
+          <span class="text-xs font-bold ${numClass} ${isToday ? 'bg-orange-500 text-white w-5 h-5 rounded-full flex items-center justify-center' : ''}">${day}</span>
+          ${marker}
+        `;
+        btn.addEventListener('click', () => {
+          selectedDate = dateStr;
+          renderCalendar();
+        });
+        elCalGrid.appendChild(btn);
+      }
+
+      renderSelectedDay();
+    }
+
+    function createCardHtml(e) {
+      const tagsHtml = (e.tags || []).map(t =>
+        `<button type="button" data-tag="${escapeHtml(t)}" class="tag-btn text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 hover:bg-amber-100">#${escapeHtml(t)}</button>`
+      ).join('');
+      return `
+        <article class="bg-white rounded-2xl border border-amber-200/80 shadow-sm p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-stone-400">${escapeHtml(e.date)}</span>
+              ${e.isFavorite ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300/70">殿堂入り</span>' : ''}
+            </div>
+            <button type="button" data-edit-id="${e.id}" class="text-xs font-bold text-stone-400 hover:text-orange-600 px-2 py-1 rounded-lg hover:bg-amber-50">編集</button>
+          </div>
+          <h3 class="font-extrabold text-stone-800 text-base">${escapeHtml(e.title)}</h3>
+          <p class="text-sm text-stone-600 whitespace-pre-wrap leading-relaxed">${escapeHtml(e.body)}</p>
+          ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${tagsHtml}</div>` : ''}
+        </article>
+      `;
+    }
+
+    function bindCardEvents(container) {
+      container.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const entry = episodes.find(x => x.id === btn.dataset.editId);
+          if (entry) openEntryModal(entry);
+        });
+      });
+      container.querySelectorAll('.tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          elSearchInput.value = btn.dataset.tag;
+          switchView('timeline');
+          renderTimeline();
+        });
+      });
+    }
+
+    function renderSelectedDay() {
+      const [y, m, d] = selectedDate.split('-').map(Number);
+      const dowNames = ['日', '月', '火', '水', '木', '金', '土'];
+      const dow = new Date(y, m - 1, d).getDay();
+      elSelectedDateLabel.textContent = `${y}年${m}月${d}日（${dowNames[dow]}）`;
+
+      const list = episodes.filter(e => e.date === selectedDate);
+      if (list.length === 0) {
+        elSelectedDayList.innerHTML = `<div class="bg-white/70 border border-dashed border-amber-300 rounded-2xl p-6 text-center text-sm text-stone-400">まだ記録がありません。</div>`;
+      } else {
+        elSelectedDayList.innerHTML = list.map(createCardHtml).join('');
+        bindCardEvents(elSelectedDayList);
+      }
+    }
+
+    function renderTimeline() {
+      const q = elSearchInput.value.trim().toLowerCase();
+      const filtered = episodes
+        .filter(e => {
+          if (filterFavOnly && !e.isFavorite) return false;
+          if (q) {
+            const hay = `${e.title} ${e.body} ${(e.tags || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      if (filtered.length === 0) {
+        elTimelineList.innerHTML = `<div class="bg-white/70 border border-dashed border-amber-300 rounded-2xl p-8 text-center text-sm text-stone-400">該当する記録が見つかりませんでした。</div>`;
+      } else {
+        elTimelineList.innerHTML = filtered.map(createCardHtml).join('');
+        bindCardEvents(elTimelineList);
+      }
+    }
+
+    function openEntryModal(entry = null, defaultDate = selectedDate) {
+      document.getElementById('modal-title').textContent = entry ? '編集する' : '新しく書く';
+      document.getElementById('entry-id').value = entry ? entry.id : '';
+      document.getElementById('entry-date').value = entry ? entry.date : defaultDate;
+      document.getElementById('entry-fav').checked = entry ? !!entry.isFavorite : false;
+      document.getElementById('entry-title').value = entry ? entry.title : '';
+      document.getElementById('entry-body').value = entry ? entry.body : '';
+      document.getElementById('entry-tags').value = entry ? (entry.tags || []).join(' ') : '';
+      document.getElementById('btn-delete-entry').classList.toggle('hidden', !entry);
+      elEntryModal.classList.remove('hidden');
+    }
+
+    function openRandomModal() {
+      const container = document.getElementById('random-content');
+      if (episodes.length === 0) {
+        container.innerHTML = `<p class="text-sm text-stone-500 text-center py-4">まだ記録がありません。</p>`;
+      } else {
+        const pick = episodes[Math.floor(Math.random() * episodes.length)];
+        container.innerHTML = createCardHtml(pick);
+        bindCardEvents(container);
+      }
+      elRandomModal.classList.remove('hidden');
+    }
+
     elTabCalendar.addEventListener('click', () => switchView('calendar'));
     elTabTimeline.addEventListener('click', () => switchView('timeline'));
     elNavCalendar.addEventListener('click', () => switchView('calendar'));
     elNavTimeline.addEventListener('click', () => switchView('timeline'));
     document.getElementById('nav-random').addEventListener('click', openRandomModal);
+    document.getElementById('btn-random').addEventListener('click', openRandomModal);
+    document.getElementById('btn-reroll').addEventListener('click', openRandomModal);
+    document.getElementById('btn-close-random').addEventListener('click', () => elRandomModal.classList.add('hidden'));
+
     document.getElementById('nav-settings').addEventListener('click', () => elSettingsModal.classList.remove('hidden'));
-<!-- ... existing code ... -->
-```
+    document.getElementById('btn-open-settings').addEventListener('click', () => elSettingsModal.classList.remove('hidden'));
+    document.getElementById('btn-close-settings').addEventListener('click', () => elSettingsModal.classList.add('hidden'));
+
+    document.getElementById('btn-new-entry').addEventListener('click', () => openEntryModal(null, selectedDate));
+    document.getElementById('btn-fab-new').addEventListener('click', () => openEntryModal(null, selectedDate));
+    document.getElementById('btn-add-selected-date').addEventListener('click', () => openEntryModal(null, selectedDate));
+    document.getElementById('btn-close-modal').addEventListener('click', () => elEntryModal.classList.add('hidden'));
+
+    document.getElementById('btn-prev-month').addEventListener('click', () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    document.getElementById('btn-next-month').addEventListener('click', () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+    document.getElementById('btn-today').addEventListener('click', () => {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      selectedDate = toDateStr(now);
+      renderCalendar();
+    });
+    elSelectYear.addEventListener('change', () => { calYear = Number(elSelectYear.value); renderCalendar(); });
+    elSelectMonth.addEventListener('change', () => { calMonth = Number(elSelectMonth.value); renderCalendar(); });
+
+    elSearchInput.addEventListener('input', renderTimeline);
+    document.getElementById('btn-filter-fav').addEventListener('click', function () {
+      filterFavOnly = !filterFavOnly;
+      this.className = filterFavOnly
+        ? 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition border border-amber-400 bg-amber-100 text-amber-900'
+        : 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700';
+      renderTimeline();
+    });
+
+    document.getElementById('entry-form').addEventListener('submit', ev => {
+      ev.preventDefault();
+      const id = document.getElementById('entry-id').value;
+      const date = document.getElementById('entry-date').value;
+      const title = document.getElementById('entry-title').value.trim();
+      const body = document.getElementById('entry-body').value.trim();
+      const isFavorite = document.getElementById('entry-fav').checked;
+      const tags = document.getElementById('entry-tags').value
+        .split(/[\s,、]+/)
+        .map(t => t.replace(/^#/, '').trim())
+        .filter(Boolean);
+
+      if (id) {
+        const idx = episodes.findIndex(e => e.id === id);
+        if (idx >= 0) episodes[idx] = { ...episodes[idx], date, title, body, isFavorite, tags };
+      } else {
+        episodes.push({ id: String(Date.now()), date, title, body, isFavorite, tags });
+      }
+      saveEntries();
+      selectedDate = date;
+      const [y, m] = date.split('-').map(Number);
+      calYear = y;
+      calMonth = m - 1;
+      elEntryModal.classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('btn-delete-entry').addEventListener('click', () => {
+      const id = document.getElementById('entry-id').value;
+      if (!id || !confirm('この記録を削除しますか？')) return;
+      episodes = episodes.filter(e => e.id !== id);
+      saveEntries();
+      elEntryModal.classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(episodes, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `omoshiro_diary_backup_${toDateStr(new Date())}.json`;
+      a.click();
+    });
+
+    document.getElementById('input-import').addEventListener('change', ev => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data)) throw new Error();
+          episodes = data;
+          saveEntries();
+          renderAll();
+          elSettingsModal.classList.add('hidden');
+          alert('バックアップを復元しました。');
+        } catch (e) {
+          alert('読み込みに失敗しました。正しいJSONファイルか確認してください。');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    });
+
+    initSelectors();
+    renderAll();
+  </script>
+</body>
+</html>
