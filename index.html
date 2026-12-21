@@ -1,0 +1,235 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#f59e0b">
+  <title>オモシロ日記 〜ネタ帳ダイアリー〜</title>
+
+  <!-- Androidホーム画面用：インラインSVGアイコン＆Web App Manifest動的生成 -->
+  <script>
+    (function setupAndroidAppMeta() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#f97316"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+        <!-- ノート本体 -->
+        <rect x="116" y="88" width="280" height="336" rx="32" fill="#FFFDF7"/>
+        <!-- ノートのリング -->
+        <circle cx="116" cy="156" r="16" fill="#d97706"/>
+        <circle cx="116" cy="256" r="16" fill="#d97706"/>
+        <circle cx="116" cy="356" r="16" fill="#d97706"/>
+        <!-- 笑い顔モチーフ -->
+        <path d="M196 226 Q216 202 236 226" stroke="#292524" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <path d="M276 226 Q296 202 316 226" stroke="#292524" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <path d="M196 276 Q256 346 316 276 Z" fill="#f97316" stroke="#292524" stroke-width="14" stroke-linejoin="round"/>
+        <circle cx="182" cy="258" r="14" fill="#fda4af" opacity="0.8"/>
+        <circle cx="330" cy="258" r="14" fill="#fda4af" opacity="0.8"/>
+      </svg>`;
+
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      // Favicon & Touch Icon
+      const linkIcon = document.createElement('link');
+      linkIcon.rel = 'icon';
+      linkIcon.type = 'image/svg+xml';
+      linkIcon.href = iconUrl;
+      document.head.appendChild(linkIcon);
+
+      const linkApple = document.createElement('link');
+      linkApple.rel = 'apple-touch-icon';
+      linkApple.href = iconUrl;
+      document.head.appendChild(linkApple);
+
+      // Web App Manifest (Android Chromeの「ホーム画面に追加」で全画面アプリ化)
+      const manifest = {
+        name: 'オモシロ日記',
+        short_name: 'オモシロ日記',
+        description: '日常の面白い出来事やエピソードを記録するカレンダー日記アプリ',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#FFFDF7',
+        theme_color: '#f59e0b',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      try {
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {
+        console.warn('Manifest生成スキップ:', e);
+      }
+    })();
+  </script>
+
+  <!-- Tailwind CSS -->
+<!-- ... existing code ... -->
+      <!-- 統計バッジ & アクションボタン -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
+        <!-- 統計バッジ -->
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-amber-200 shadow-sm text-xs font-bold text-stone-600">
+          <span class="flex items-center gap-1" title="記録したエピソード総数">
+            <span>📚</span>
+            <span id="stat-total" class="text-orange-600">0</span>
+            <span class="font-normal text-stone-400">ネタ</span>
+          </span>
+          <span class="text-amber-200">|</span>
+          <span class="flex items-center gap-1" title="殿堂入り数">
+            <span>⭐</span>
+            <span id="stat-favorites" class="text-amber-500">0</span>
+          </span>
+        </div>
+
+        <!-- PC用アクションボタン（スマホは画面下部の固定ナビから操作） -->
+        <button id="btn-random" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 font-bold text-sm transition shadow-sm border border-amber-300/60" title="過去のネタをランダムで1件振り返る">
+          <span class="text-base">🎲</span>
+          <span>ランダム</span>
+        </button>
+
+        <button id="btn-open-settings" type="button" class="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-full bg-white hover:bg-stone-100 active:scale-95 text-stone-600 font-bold text-sm transition shadow-sm border border-stone-200" title="データのバックアップと復元">
+          <span class="text-base">💾</span>
+          <span>バックアップ</span>
+        </button>
+
+        <button id="btn-new-entry" type="button" class="hidden sm:inline-flex items-center gap-1 px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-sm transition shadow-md shadow-orange-200">
+          <span class="text-base leading-none">＋</span>
+          <span>ネタを書く</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PC用ビュー切り替えタブ（スマホは画面下部の固定ナビを使用） -->
+    <div class="hidden sm:flex max-w-5xl mx-auto px-4 pb-2.5 items-center justify-between gap-2">
+      <div class="inline-flex p-1 rounded-2xl bg-amber-100/80 border border-amber-200/70">
+        <button id="tab-calendar" type="button" class="view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 bg-white text-orange-600 shadow-sm">
+          <span>📅</span>
+          <span>カレンダー</span>
+        </button>
+        <button id="tab-timeline" type="button" class="view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-stone-600 hover:text-stone-900">
+          <span>📝</span>
+          <span>一覧・検索</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-7 pb-32 sm:pb-24">
+<!-- ... existing code ... -->
+          <button type="button" data-filter-reaction="heart" class="filter-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700">
+            ☺️ ほっこり
+          </button>
+          <button type="button" data-filter-reaction="surprise" class="filter-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700">
+            😳 びっくり
+          </button>
+          <button type="button" data-filter-reaction="idea" class="filter-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700">
+            🤔 なるほど
+          </button>
+          <button type="button" data-filter-reaction="oops" class="filter-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border border-stone-200 bg-white hover:bg-amber-50 text-stone-700">
+            😅 やらかし
+          </button>
+<!-- ... existing code ... -->
+  <!-- モバイル用フローティング作成ボタン（片手で押しやすい右下配置） -->
+  <button id="btn-fab-new" type="button" class="sm:hidden fixed bottom-20 right-4 z-30 w-14 h-14 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-400/50 flex items-center justify-center text-3xl font-bold active:scale-90 transition border-2 border-white" aria-label="新しいネタを書く">
+    ＋
+  </button>
+
+  <!-- Androidスマホ向け：画面下部固定ボトムナビゲーションバー -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-amber-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+    <div class="grid grid-cols-4 h-16 max-w-md mx-auto">
+      <button id="nav-calendar" type="button" class="flex flex-col items-center justify-center gap-0.5 text-orange-600 font-bold active:bg-amber-50 transition">
+        <span class="text-xl leading-none">📅</span>
+        <span class="text-[11px]">カレンダー</span>
+      </button>
+      <button id="nav-timeline" type="button" class="flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition">
+        <span class="text-xl leading-none">📝</span>
+        <span class="text-[11px]">一覧・検索</span>
+      </button>
+      <button id="nav-random" type="button" class="flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition">
+        <span class="text-xl leading-none">🎲</span>
+        <span class="text-[11px]">ランダム</span>
+      </button>
+      <button id="nav-settings" type="button" class="flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition">
+        <span class="text-xl leading-none">💾</span>
+        <span class="text-[11px]">保存・復元</span>
+      </button>
+    </div>
+  </nav>
+<!-- ... existing code ... -->
+    const REACTIONS = [
+      { id: 'laugh',    emoji: '😂', label: '爆笑',     badgeClass: 'bg-orange-100 text-orange-800 border-orange-200' },
+      { id: 'heart',    emoji: '☺️', label: 'ほっこり', badgeClass: 'bg-rose-100 text-rose-800 border-rose-200' },
+      { id: 'surprise', emoji: '😳', label: 'びっくり', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' },
+      { id: 'idea',     emoji: '🤔', label: 'なるほど', badgeClass: 'bg-sky-100 text-sky-800 border-sky-200' },
+      { id: 'oops',     emoji: '😅', label: 'やらかし', badgeClass: 'bg-purple-100 text-purple-800 border-purple-200' }
+    ];
+<!-- ... existing code ... -->
+    const elTabCalendar = document.getElementById('tab-calendar');
+    const elTabTimeline = document.getElementById('tab-timeline');
+    const elNavCalendar = document.getElementById('nav-calendar');
+    const elNavTimeline = document.getElementById('nav-timeline');
+<!-- ... existing code ... -->
+    const elStatTotal = document.getElementById('stat-total');
+    const elStatFavorites = document.getElementById('stat-favorites');
+
+    const elSearchInput = document.getElementById('search-input');
+<!-- ... existing code ... -->
+    function updateStats() {
+      const total = episodes.length;
+      const favs = episodes.filter(e => e.isFavorite).length;
+      elStatTotal.textContent = total;
+      elStatFavorites.textContent = favs;
+    }
+
+    function renderAll() {
+      updateStats();
+      renderCalendar();
+      renderTimeline();
+    }
+
+    function switchView(viewName) {
+      currentView = viewName;
+      const isCal = viewName === 'calendar';
+      elViewCalendar.classList.toggle('hidden', !isCal);
+      elViewTimeline.classList.toggle('hidden', isCal);
+
+      elTabCalendar.className = isCal
+        ? 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 bg-white text-orange-600 shadow-sm'
+        : 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-stone-600 hover:text-stone-900';
+
+      elTabTimeline.className = !isCal
+        ? 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 bg-white text-orange-600 shadow-sm'
+        : 'view-tab px-4 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-stone-600 hover:text-stone-900';
+
+      // スマホ用ボトムナビのアクティブ表示切り替え
+      elNavCalendar.className = isCal
+        ? 'flex flex-col items-center justify-center gap-0.5 text-orange-600 font-bold active:bg-amber-50 transition'
+        : 'flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition';
+
+      elNavTimeline.className = !isCal
+        ? 'flex flex-col items-center justify-center gap-0.5 text-orange-600 font-bold active:bg-amber-50 transition'
+        : 'flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium active:bg-amber-50 transition';
+    }
+<!-- ... existing code ... -->
+    // ビュー切り替え
+    elTabCalendar.addEventListener('click', () => switchView('calendar'));
+    elTabTimeline.addEventListener('click', () => switchView('timeline'));
+    elNavCalendar.addEventListener('click', () => switchView('calendar'));
+    elNavTimeline.addEventListener('click', () => switchView('timeline'));
+    document.getElementById('nav-random').addEventListener('click', openRandomModal);
+    document.getElementById('nav-settings').addEventListener('click', () => elSettingsModal.classList.remove('hidden'));
+<!-- ... existing code ... -->
+```
